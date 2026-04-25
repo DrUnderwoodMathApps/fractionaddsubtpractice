@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fractions: Addition &amp; Subtraction Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#185FA5;--primary-bg:#E6F1FB;--primary-border:#378ADD;
+  --success:#3B6D11;--success-bg:#EAF3DE;--success-border:#639922;
+  --danger:#A32D2D;--danger-bg:#FCEBEB;--danger-border:#E24B4A;
+  --warn:#854F0B;--warn-bg:#FAEEDA;--warn-border:#BA7517;
+  --neutral:#444441;--neutral-bg:#F1EFE8;--neutral-border:#888780;
+  --card-bg:#ffffff;
+  --text:#1a1a1a;
+  --text-muted:#555555;
+  --border:rgba(0,0,0,0.15);
+  --radius:12px;
+  --page-bg:#f5f4f0;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --card-bg:#1e1e1e;--text:#f0f0f0;--text-muted:#aaaaaa;
+    --border:rgba(255,255,255,0.15);--page-bg:#121212;
+    --neutral-bg:#2a2a28;--neutral-border:#666663;
+    --primary-bg:#0c2a45;--primary-border:#378ADD;
+    --success-bg:#1a2e0f;--success-border:#639922;
+    --danger-bg:#2e0f0f;--danger-border:#E24B4A;
+    --warn-bg:#2e1f05;--warn-border:#BA7517;
+  }
+}
+body{
+  font-family:'Source Sans 3',sans-serif;
+  color:var(--text);
+  background:var(--page-bg);
+  min-height:100vh;
+  padding:1rem;
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+#app{max-width:680px;margin:0 auto;padding:1rem 0 3rem}
+.header{text-align:center;padding:1.5rem 0 1rem}
+.header h1{font-family:'Lora',serif;font-size:26px;font-weight:600;color:var(--text);margin-bottom:6px}
+.header p{font-size:14px;color:var(--text-muted)}
+.progress-bar-wrap{background:var(--neutral-bg);border-radius:999px;height:8px;margin-bottom:1rem;overflow:hidden}
+.progress-bar-fill{background:var(--primary-border);height:100%;border-radius:999px;transition:width 0.4s ease}
+.score-row{display:flex;justify-content:center;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap}
+.score-chip{font-size:13px;padding:4px 12px;border-radius:999px;font-weight:500;border:0.5px solid}
+.chip-correct{background:var(--success-bg);color:var(--success);border-color:var(--success-border)}
+.chip-wrong{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-border)}
+.chip-skip{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-border)}
+.chip-total{background:var(--neutral-bg);color:var(--neutral);border-color:var(--neutral-border)}
+.card{background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:1.5rem;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.problem-label{font-size:12px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem}
+.problem-display{font-family:'Lora',serif;font-size:28px;text-align:center;padding:1rem 0 1.25rem;color:var(--text);line-height:1.5}
+.fraction{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.fraction .num{border-bottom:2px solid var(--text);padding:0 3px;line-height:1.2}
+.fraction .den{padding:0 3px;line-height:1.2}
+.whole{vertical-align:middle;margin:0 2px}
+.attempt-badge{text-align:center;margin-bottom:.75rem}
+.attempt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 3px;border:1.5px solid}
+.dot-active{background:var(--primary-border);border-color:var(--primary)}
+.dot-used{background:var(--danger-bg);border-color:var(--danger)}
+.dot-pending{background:transparent;border-color:var(--neutral-border)}
+.answer-row{display:flex;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap}
+.answer-row label{font-size:14px;font-weight:500;color:var(--text-muted);white-space:nowrap}
+.answer-inputs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.inp{width:60px;height:40px;border:1px solid var(--border);border-radius:8px;font-size:17px;text-align:center;background:var(--card-bg);color:var(--text);outline:none;font-family:inherit}
+.inp:focus{box-shadow:0 0 0 3px var(--primary-border);border-color:var(--primary)}
+.fraction-divider{width:50px;height:2px;background:var(--text);border-radius:2px;display:block}
+.frac-stack{display:flex;flex-direction:column;align-items:center;gap:4px}
+.check-btn{background:var(--primary-bg);color:var(--primary);border:0.5px solid var(--primary-border);border-radius:8px;padding:9px 22px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.check-btn:hover{opacity:.8}
+.check-btn:focus{outline:3px solid var(--primary-border);outline-offset:2px}
+.check-btn:disabled{opacity:.4;cursor:default}
+.skip-btn{background:var(--neutral-bg);color:var(--neutral);border:0.5px solid var(--neutral-border);border-radius:8px;padding:9px 22px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.skip-btn:hover{opacity:.75}
+.skip-btn:focus{outline:3px solid var(--neutral-border);outline-offset:2px}
+.skip-btn:disabled{opacity:.4;cursor:default}
+.next-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.next-btn:hover{opacity:.85}
+.next-btn:focus{outline:3px solid var(--primary-border);outline-offset:2px}
+.feedback{padding:.75rem 1rem;border-radius:8px;font-size:14px;font-weight:500;margin-top:.75rem;border:0.5px solid}
+.fb-correct{background:var(--success-bg);color:var(--success);border-color:var(--success-border)}
+.fb-wrong{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-border)}
+.fb-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-border)}
+.fb-skip{background:var(--neutral-bg);color:var(--neutral);border-color:var(--neutral-border)}
+.solution-box{background:var(--neutral-bg);border:0.5px solid var(--neutral-border);border-radius:8px;padding:1rem;margin-top:1rem}
+.solution-box h3{font-size:14px;font-weight:600;color:var(--neutral);margin-bottom:.5rem}
+.solution-step{display:flex;align-items:flex-start;gap:8px;font-size:14px;padding:5px 0;color:var(--text)}
+.step-num{background:var(--neutral-border);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-top:1px}
+.step-math{font-family:'Lora',serif;font-size:15px;color:var(--text)}
+.buttons-row{display:flex;gap:10px;margin-top:1rem;flex-wrap:wrap}
+.summary-card{text-align:center;padding:2rem 1rem}
+.summary-card h2{font-family:'Lora',serif;font-size:26px;margin-bottom:.5rem}
+.summary-score{font-size:52px;font-weight:600;color:var(--primary);line-height:1}
+.summary-sub{font-size:15px;color:var(--text-muted);margin:.5rem 0 .5rem}
+.summary-detail{font-size:13px;color:var(--text-muted);margin-bottom:1.5rem}
+.restart-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:10px 26px;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit}
+.restart-btn:hover{opacity:.85}
+.restart-btn:focus{outline:3px solid var(--primary-border);outline-offset:2px}
+.context-chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin-bottom:.5rem;font-weight:500;border:0.5px solid}
+.ctx-add{background:var(--primary-bg);color:var(--primary);border-color:var(--primary-border)}
+.ctx-sub{background:#FBEAF0;color:#993556;border-color:#D4537E}
+.ctx-mixed{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-border)}
+.ctx-word{background:var(--success-bg);color:var(--success);border-color:var(--success-border)}
+</style>
+</head>
+<body>
+
+<h1 class="sr-only">Fraction Addition and Subtraction Practice App</h1>
+
+<div id="app">
+  <div class="header">
+    <h2 style="font-family:'Lora',serif;font-size:26px;font-weight:600;color:var(--text);margin-bottom:6px">Fractions: Addition &amp; Subtraction</h2>
+    <p>Unlike denominators &amp; mixed numbers — 2 attempts per problem</p>
+  </div>
+  <div class="progress-bar-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog-wrap">
+    <div class="progress-bar-fill" id="prog" style="width:0%"></div>
+  </div>
+  <div class="score-row">
+    <span class="score-chip chip-correct" id="sc-correct" aria-live="polite">0 correct</span>
+    <span class="score-chip chip-wrong" id="sc-wrong" aria-live="polite">0 wrong</span>
+    <span class="score-chip chip-skip" id="sc-skip" aria-live="polite">0 skipped</span>
+    <span class="score-chip chip-total" id="sc-total">Problem 1 of 30</span>
+  </div>
+  <div class="card" id="problem-card" role="main"></div>
+</div>
+
+<script>
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const lcm=(a,b)=>Math.abs(a*b)/gcd(a,b);
+function simplify(n,d){if(d===0)return[n,d];const g=gcd(Math.abs(n),Math.abs(d));return[n/g,d/g]}
+function addFrac(n1,d1,n2,d2){const L=lcm(d1,d2);return simplify(n1*(L/d1)+n2*(L/d2),L)}
+function subFrac(n1,d1,n2,d2){return addFrac(n1,d1,-n2,d2)}
+
+const problems=[
+  {id:1,type:'add',label:'addition',a:{w:0,n:1,d:4},b:{w:0,n:1,d:2}},
+  {id:2,type:'add',label:'addition',a:{w:0,n:2,d:3},b:{w:0,n:1,d:6}},
+  {id:3,type:'add',label:'addition',a:{w:0,n:3,d:10},b:{w:0,n:2,d:5}},
+  {id:4,type:'add',label:'addition',a:{w:0,n:1,d:2},b:{w:0,n:3,d:4}},
+  {id:5,type:'add',label:'addition',a:{w:0,n:5,d:6},b:{w:0,n:1,d:3}},
+  {id:6,type:'add',label:'mixed addition',a:{w:2,n:1,d:4},b:{w:1,n:1,d:2}},
+  {id:7,type:'sub',label:'subtraction',a:{w:0,n:4,d:5},b:{w:0,n:1,d:5}},
+  {id:8,type:'sub',label:'subtraction',a:{w:0,n:7,d:9},b:{w:0,n:2,d:9}},
+  {id:9,type:'sub',label:'subtraction',a:{w:0,n:5,d:6},b:{w:0,n:1,d:6}},
+  {id:10,type:'sub',label:'subtraction',a:{w:0,n:3,d:4},b:{w:0,n:1,d:2}},
+  {id:11,type:'sub',label:'subtraction',a:{w:0,n:2,d:3},b:{w:0,n:1,d:6}},
+  {id:12,type:'sub',label:'subtraction',a:{w:0,n:7,d:10},b:{w:0,n:1,d:5}},
+  {id:13,type:'sub',label:'subtraction',a:{w:0,n:5,d:8},b:{w:0,n:1,d:4}},
+  {id:14,type:'sub',label:'subtraction',a:{w:0,n:1,d:2},b:{w:0,n:1,d:3}},
+  {id:15,type:'sub',label:'mixed subtraction',a:{w:2,n:1,d:2},b:{w:0,n:1,d:2}},
+  {id:16,type:'sub',label:'mixed subtraction',a:{w:3,n:3,d:4},b:{w:1,n:1,d:4}},
+  {id:17,type:'add',label:'addition',a:{w:0,n:3,d:4},b:{w:0,n:5,d:6}},
+  {id:18,type:'add',label:'addition',a:{w:0,n:7,d:9},b:{w:0,n:1,d:6}},
+  {id:19,type:'add',label:'mixed addition',a:{w:2,n:1,d:5},b:{w:1,n:3,d:4}},
+  {id:20,type:'add',label:'addition',a:{w:0,n:5,d:8},b:{w:0,n:7,d:12}},
+  {id:21,type:'add',label:'mixed addition',a:{w:3,n:2,d:3},b:{w:2,n:4,d:5}},
+  {id:22,type:'sub',label:'subtraction',a:{w:0,n:7,d:8},b:{w:0,n:1,d:6}},
+  {id:23,type:'sub',label:'subtraction',a:{w:0,n:9,d:10},b:{w:0,n:2,d:3}},
+  {id:24,type:'sub',label:'mixed subtraction',a:{w:5,n:1,d:2},b:{w:2,n:2,d:3}},
+  {id:25,type:'sub',label:'mixed subtraction',a:{w:4,n:1,d:3},b:{w:1,n:3,d:5}},
+  {id:26,type:'sub',label:'subtraction',a:{w:6,n:0,d:1},b:{w:0,n:5,d:8}},
+  {id:27,type:'sub',label:'mixed subtraction',a:{w:7,n:1,d:4},b:{w:3,n:5,d:6}},
+  {id:28,type:'add',label:'addition',a:{w:0,n:1,d:2},b:{w:0,n:2,d:3},extra:{w:0,n:3,d:4},threeWay:true},
+  {id:29,type:'word',label:'word problem',text:"Sarah has a recipe that calls for <f>3/4</f> cup of flour. She only has <f>1/3</f> cup. How much more flour does she need?",a:{w:0,n:3,d:4},b:{w:0,n:1,d:3},operation:'sub'},
+  {id:30,type:'word',label:'word problem',text:"A painter used <m>3 1/4</m> gallons on Monday and <m>1 5/9</m> gallons on Tuesday. How much paint in total?",a:{w:3,n:1,d:4},b:{w:1,n:5,d:9},operation:'add'},
+];
+
+let idx=0,attemptsLeft=2,correctCount=0,wrongCount=0,skipCount=0;
+
+function toImproper(w,n,d){if(d===0||n===0&&w===0)return[w,1];return[w*d+n,d]}
+function computeAnswer(prob){
+  const op=prob.operation||prob.type;
+  if(prob.threeWay){
+    let[n1,d1]=toImproper(prob.a.w,prob.a.n,prob.a.d);
+    let[n2,d2]=toImproper(prob.b.w,prob.b.n,prob.b.d);
+    let[n3,d3]=toImproper(prob.extra.w,prob.extra.n,prob.extra.d);
+    let[rn,rd]=addFrac(n1,d1,n2,d2);
+    return addFrac(rn,rd,n3,d3);
+  }
+  let[n1,d1]=toImproper(prob.a.w,prob.a.n,prob.a.d);
+  let[n2,d2]=toImproper(prob.b.w,prob.b.n,prob.b.d);
+  if(op==='add'||op==='addition')return addFrac(n1,d1,n2,d2);
+  return subFrac(n1,d1,n2,d2);
+}
+
+function formatFrac(n,d){
+  if(d===1)return '<span class="whole">'+n+'</span>';
+  if(n>d){const w=Math.floor(n/d),r=n%d;if(r===0)return '<span class="whole">'+w+'</span>';return '<span class="whole">'+w+'</span><span class="fraction"><span class="num">'+r+'</span><span class="den">'+d+'</span></span>';}
+  return '<span class="fraction"><span class="num">'+n+'</span><span class="den">'+d+'</span></span>';
+}
+function formatMixed(w,n,d){
+  if(n===0)return '<span class="whole">'+w+'</span>';
+  if(w===0)return '<span class="fraction"><span class="num">'+n+'</span><span class="den">'+d+'</span></span>';
+  return '<span class="whole">'+w+'</span><span class="fraction"><span class="num">'+n+'</span><span class="den">'+d+'</span></span>';
+}
+function probDisplay(prob){
+  const op=prob.operation||prob.type;
+  const sym=op==='sub'||op==='subtraction'?'&minus;':'+';
+  if(prob.threeWay)return formatMixed(prob.a.w,prob.a.n,prob.a.d)+' + '+formatMixed(prob.b.w,prob.b.n,prob.b.d)+' + '+formatMixed(prob.extra.w,prob.extra.n,prob.extra.d)+' = ?';
+  if(prob.type==='word')return prob.text.replace(/<f>(\d+)\/(\d+)<\/f>/g,(_,n,d)=>'<span class="fraction"><span class="num">'+n+'</span><span class="den">'+d+'</span></span>').replace(/<m>(\d+) (\d+)\/(\d+)<\/m>/g,(_,w,n,d)=>formatMixed(+w,+n,+d));
+  return formatMixed(prob.a.w,prob.a.n,prob.a.d)+' '+sym+' '+formatMixed(prob.b.w,prob.b.n,prob.b.d)+' = ?';
+}
+
+function buildSolution(prob){
+  const op=prob.operation||prob.type;
+  const[an,ad]=computeAnswer(prob);
+  const steps=[];
+  if(prob.threeWay){
+    let[n1,d1]=toImproper(prob.a.w,prob.a.n,prob.a.d);
+    let[n2,d2]=toImproper(prob.b.w,prob.b.n,prob.b.d);
+    let[n3,d3]=toImproper(prob.extra.w,prob.extra.n,prob.extra.d);
+    const L=lcm(lcm(d1,d2),d3);
+    steps.push('Find LCD of '+d1+', '+d2+', '+d3+' → LCD = '+L);
+    steps.push('Rewrite all fractions with denominator '+L);
+    steps.push('Add numerators, then simplify → '+formatFrac(an,ad));
+    return steps;
+  }
+  let[n1,d1]=toImproper(prob.a.w,prob.a.n,prob.a.d);
+  let[n2,d2]=toImproper(prob.b.w,prob.b.n,prob.b.d);
+  if(prob.a.w>0)steps.push('Convert '+formatMixed(prob.a.w,prob.a.n,prob.a.d)+' → improper: '+n1+'/'+d1);
+  if(prob.b.w>0)steps.push('Convert '+formatMixed(prob.b.w,prob.b.n,prob.b.d)+' → improper: '+n2+'/'+d2);
+  const L=lcm(d1,d2);
+  if(d1!==d2){
+    steps.push('Find LCD of '+d1+' and '+d2+' → LCD = '+L);
+    const nn1=n1*(L/d1),nn2=n2*(L/d2);
+    const sym2=op==='sub'||op==='subtraction'?'−':'+';
+    steps.push('Rewrite: '+nn1+'/'+L+' '+sym2+' '+nn2+'/'+L);
+  }
+  const rawN=op==='sub'||op==='subtraction'?n1*(L/d1)-n2*(L/d2):n1*(L/d1)+n2*(L/d2);
+  if(Math.abs(rawN)!==Math.abs(an)||L!==ad)steps.push('Combine numerators: '+rawN+'/'+L);
+  const[sn,sd]=simplify(rawN,L);
+  if(sd!==1&&sn!==rawN)steps.push('Simplify '+rawN+'/'+L+' → '+sn+'/'+sd);
+  steps.push('Answer: '+formatFrac(Math.abs(an),ad));
+  return steps;
+}
+
+function getUserAnswer(){
+  const wEl=document.getElementById('ans-whole');
+  const nEl=document.getElementById('ans-num');
+  const dEl=document.getElementById('ans-den');
+  return{whole:wEl?parseInt(wEl.value)||0:0,num:nEl?parseInt(nEl.value)||0:0,den:dEl?parseInt(dEl.value)||0:0};
+}
+function checkAnswer(){
+  const{whole,num,den}=getUserAnswer();
+  const[an,ad]=computeAnswer(problems[idx]);
+  if(den===0&&num===0){return ad===1&&whole===an;}
+  if(den>0){
+    const[un,ud]=toImproper(whole,num,den);
+    const[sn,sd]=simplify(un,ud);
+    const[cn,cd]=simplify(an,ad);
+    return(sn===cn&&sd===cd)||(un===an&&ud===ad);
+  }
+  return false;
+}
+
+function updateScoreChips(){
+  const pct=Math.round(idx/problems.length*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('prog-wrap').setAttribute('aria-valuenow',pct);
+  document.getElementById('sc-correct').textContent=correctCount+' correct';
+  document.getElementById('sc-wrong').textContent=wrongCount+' wrong';
+  document.getElementById('sc-skip').textContent=skipCount+' skipped';
+  document.getElementById('sc-total').textContent='Problem '+(idx+1)+' of '+problems.length;
+}
+
+function render(){
+  if(idx>=problems.length){showSummary();return;}
+  const prob=problems[idx];
+  updateScoreChips();
+
+  const ctxClass=prob.label.includes('word')?'ctx-word':prob.label.includes('mixed')?'ctx-mixed':prob.type==='add'?'ctx-add':'ctx-sub';
+  const ctxLabel=prob.label.charAt(0).toUpperCase()+prob.label.slice(1);
+
+  let dotsHTML='';
+  for(let i=0;i<2;i++){
+    if(i<2-attemptsLeft)dotsHTML+='<span class="attempt-dot dot-used" aria-label="used attempt"></span>';
+    else if(i===2-attemptsLeft)dotsHTML+='<span class="attempt-dot dot-active" aria-label="current attempt"></span>';
+    else dotsHTML+='<span class="attempt-dot dot-pending" aria-label="remaining attempt"></span>';
+  }
+
+  const[an,ad]=computeAnswer(prob);
+  const needsWhole=an>ad;
+  let inputsHTML='';
+  if(ad===1){
+    inputsHTML=`<input class="inp" type="number" id="ans-whole" min="0" placeholder="?" aria-label="whole number answer" style="width:80px">`;
+  }else if(needsWhole){
+    inputsHTML=`<input class="inp" type="number" id="ans-whole" min="0" placeholder="W" aria-label="whole number part" style="width:55px">
+    <div class="frac-stack"><input class="inp" type="number" id="ans-num" min="0" placeholder="N" aria-label="numerator"><span class="fraction-divider" role="presentation"></span><input class="inp" type="number" id="ans-den" min="1" placeholder="D" aria-label="denominator"></div>`;
+  }else{
+    inputsHTML=`<div class="frac-stack"><input class="inp" type="number" id="ans-num" min="0" placeholder="N" aria-label="numerator"><span class="fraction-divider" role="presentation"></span><input class="inp" type="number" id="ans-den" min="1" placeholder="D" aria-label="denominator"></div>`;
+  }
+
+  document.getElementById('problem-card').innerHTML=`
+    <div class="problem-label"><span class="context-chip ${ctxClass}">${ctxLabel}</span></div>
+    <div class="problem-display" role="math" aria-label="math problem">${probDisplay(prob)}</div>
+    <div class="attempt-badge" aria-label="Attempts: ${2-attemptsLeft} used, ${attemptsLeft} remaining">${dotsHTML}
+      <span style="font-size:12px;color:var(--text-muted);margin-left:6px">${attemptsLeft} attempt${attemptsLeft!==1?'s':''} left</span>
+    </div>
+    <div class="answer-row">
+      <label for="${needsWhole||ad===1?'ans-whole':'ans-num'}">Your answer:</label>
+      <div class="answer-inputs">${inputsHTML}</div>
+    </div>
+    <div class="buttons-row">
+      <button class="check-btn" id="checkBtn" onclick="handleCheck()" aria-label="Check my answer">Check answer</button>
+      <button class="skip-btn" id="skipBtn" onclick="handleSkip()" aria-label="Skip this problem and move on">Skip</button>
+    </div>
+    <div id="feedback-area" aria-live="assertive"></div>
+  `;
+  const firstInput=document.getElementById('ans-whole')||document.getElementById('ans-num');
+  if(firstInput)firstInput.focus();
+  document.querySelectorAll('.inp').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')handleCheck()}));
+}
+
+function handleSkip(){
+  skipCount++;
+  document.getElementById('checkBtn').disabled=true;
+  document.getElementById('skipBtn').disabled=true;
+  const steps=buildSolution(problems[idx]);
+  const stepsHTML=steps.map((s,i)=>`<div class="solution-step"><span class="step-num" aria-hidden="true">${i+1}</span><span class="step-math">${s}</span></div>`).join('');
+  document.getElementById('feedback-area').innerHTML=`
+    <div class="feedback fb-skip" role="alert">Problem skipped. Here's how to solve it:</div>
+    <div class="solution-box" role="region" aria-label="step by step solution">
+      <h3>Step-by-step solution</h3>${stepsHTML}
+    </div>
+    <div class="buttons-row"><button class="next-btn" onclick="nextProblem()" aria-label="Continue to next problem">Next problem &rarr;</button></div>`;
+  updateScoreChips();
+}
+
+function handleCheck(){
+  document.getElementById('checkBtn').disabled=true;
+  document.getElementById('skipBtn').disabled=true;
+  const correct=checkAnswer();
+  const fb=document.getElementById('feedback-area');
+  if(correct){
+    correctCount++;
+    updateScoreChips();
+    fb.innerHTML='<div class="feedback fb-correct" role="alert">Correct! Well done.</div>';
+    setTimeout(()=>{idx++;attemptsLeft=2;render();},1200);
+  }else{
+    attemptsLeft--;
+    if(attemptsLeft>0){
+      wrongCount++;
+      updateScoreChips();
+      fb.innerHTML='<div class="feedback fb-warn" role="alert">Not quite — try again! Check your common denominator.</div>';
+      setTimeout(()=>{
+        document.getElementById('checkBtn').disabled=false;
+        document.getElementById('skipBtn').disabled=false;
+        document.querySelectorAll('.inp').forEach(el=>{el.value='';});
+        const f=document.getElementById('ans-whole')||document.getElementById('ans-num');
+        if(f)f.focus();
+        const dots=document.querySelectorAll('.attempt-dot');
+        if(dots[0])dots[0].className='attempt-dot dot-used';
+        if(dots[1])dots[1].className='attempt-dot dot-active';
+      },900);
+    }else{
+      wrongCount++;
+      updateScoreChips();
+      const steps=buildSolution(problems[idx]);
+      const stepsHTML=steps.map((s,i)=>`<div class="solution-step"><span class="step-num" aria-hidden="true">${i+1}</span><span class="step-math">${s}</span></div>`).join('');
+      fb.innerHTML=`<div class="feedback fb-wrong" role="alert">Both attempts used. Here's the step-by-step solution:</div>
+      <div class="solution-box" role="region" aria-label="step by step solution">
+        <h3>Step-by-step solution</h3>${stepsHTML}
+      </div>
+      <div class="buttons-row"><button class="next-btn" onclick="nextProblem()" aria-label="Continue to next problem">Next problem &rarr;</button></div>`;
+    }
+  }
+}
+
+function nextProblem(){idx++;attemptsLeft=2;render();}
+
+function showSummary(){
+  document.getElementById('prog').style.width='100%';
+  document.getElementById('prog-wrap').setAttribute('aria-valuenow',100);
+  document.getElementById('sc-correct').textContent=correctCount+' correct';
+  document.getElementById('sc-wrong').textContent=wrongCount+' wrong';
+  document.getElementById('sc-skip').textContent=skipCount+' skipped';
+  document.getElementById('sc-total').textContent='Complete!';
+  const pct=Math.round(correctCount/problems.length*100);
+  const msg=pct>=90?'Outstanding work!':pct>=70?'Great effort!':pct>=50?'Good try — keep practicing!':'Keep practicing — you\'ve got this!';
+  document.getElementById('problem-card').innerHTML=`
+    <div class="summary-card">
+      <h2>${msg}</h2>
+      <div class="summary-score">${pct}%</div>
+      <p class="summary-sub">${correctCount} of ${problems.length} correct on first attempt</p>
+      <p class="summary-detail">${wrongCount} wrong &nbsp;&middot;&nbsp; ${skipCount} skipped</p>
+      <button class="restart-btn" onclick="restart()" aria-label="Restart all problems from the beginning">Restart practice</button>
+    </div>`;
+}
+
+function restart(){idx=0;attemptsLeft=2;correctCount=0;wrongCount=0;skipCount=0;render();}
+render();
+</script>
+</body>
+</html>
